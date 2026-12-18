@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import Form from "./components/Form";
 import FilterButton from "./components/FilterButton";
 import Todo from "./components/Todo";
@@ -33,36 +33,27 @@ function App(props) {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
   }, [tasks]);
 
-  function toggleTaskCompleted(id) {
-    const updatedTasks = tasks.map((task) => {
-      // if this task has the same ID as the edited task
+  const toggleTaskCompleted = useCallback((id) => {
+    setTasks((currentTasks) => currentTasks.map((task) => {
       if (id === task.id) {
-        // use object spread to make a new obkect
-        // whose `completed` prop has been inverted
         return { ...task, completed: !task.completed };
       }
       return task;
-    });
-    setTasks(updatedTasks);
-  }
+    }));
+  }, []);
 
-  function deleteTask(id) {
-    const remainingTasks = tasks.filter((task) => id !== task.id);
-    setTasks(remainingTasks);
-  }
+  const deleteTask = useCallback((id) => {
+    setTasks((currentTasks) => currentTasks.filter((task) => id !== task.id));
+  }, []);
 
-  function editTask(id, newName) {
-    const editedTaskList = tasks.map((task) => {
-      // if this task has the same ID as the edited task
+  const editTask = useCallback((id, newName) => {
+    setTasks((currentTasks) => currentTasks.map((task) => {
       if (id === task.id) {
-        // Copy the task and update its name
         return { ...task, name: newName };
       }
-      // Return the original task if it's not the edited task
       return task;
-    });
-    setTasks(editedTaskList);
-  }
+    }));
+  }, []);
 
   const taskList = tasks
     ?.filter(FILTER_MAP[filter])
@@ -87,10 +78,10 @@ function App(props) {
     />
   ));
 
-  function addTask(name) {
+  const addTask = useCallback((name) => {
     const newTask = { id: "todo-" + nanoid(), name: name, completed: false };
-    setTasks([...tasks, newTask]);
-  }
+    setTasks((currentTasks) => [...currentTasks, newTask]);
+  }, []);
 
   const tasksNoun = taskList.length !== 1 ? "tasks" : "task";
   const headingText = `${taskList.length} ${tasksNoun} remaining`;
