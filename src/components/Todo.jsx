@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 
 function usePrevious(value) {
   const ref = useRef(null);
@@ -106,4 +106,4 @@ function Todo(props) {
   return <li className="todo">{isEditing ? editingTemplate : viewTemplate}</li>;
 }
 
-export default Todo;
+export default memo(Todo);
